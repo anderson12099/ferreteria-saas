@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lista única de módulos del sistema; la usan la API y el migrador para construir el mismo modelo de datos. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Ferreteria.SharedKernel\Ferreteria.SharedKernel.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Tenancy\Ferreteria.Modules.Tenancy.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Seguridad\Ferreteria.Modules.Seguridad.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Inventario\Ferreteria.Modules.Inventario.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Importacion\Ferreteria.Modules.Importacion.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Pos\Ferreteria.Modules.Pos.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Reportes\Ferreteria.Modules.Reportes.csproj" />
+  </ItemGroup>
+</Project>

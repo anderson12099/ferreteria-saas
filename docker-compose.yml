@@ -1,0 +1,24 @@
+# Base de datos local (ambiente Local, ADR-053). La API y Angular corren con dotnet run / ng serve.
+# Versión mayor de PostgreSQL: usar la misma que tenga el proyecto de Supabase al desplegar (P9, contradicción 6).
+services:
+  db:
+    image: postgres:17
+    container_name: ferreteria-db
+    environment:
+      POSTGRES_DB: ferreteria
+      POSTGRES_USER: ${POSTGRES_USER:-ferreteria_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo_local_owner}
+      APP_RUNTIME_PASSWORD: ${APP_RUNTIME_PASSWORD:-solo_local_app_runtime}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ferreteria-db-datos:/var/lib/postgresql/data
+      - ./tools/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d ferreteria"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ferreteria-db-datos:

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contexto de empresa/usuario, tipos comunes, AppDbContext único (ADR-013) y piezas web transversales -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ferreteria.IsolationTests" />
+  </ItemGroup>
+</Project>

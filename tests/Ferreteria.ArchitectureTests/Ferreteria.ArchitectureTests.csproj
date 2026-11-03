@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Tenancy\Ferreteria.Modules.Tenancy.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Seguridad\Ferreteria.Modules.Seguridad.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Inventario\Ferreteria.Modules.Inventario.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Importacion\Ferreteria.Modules.Importacion.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Pos\Ferreteria.Modules.Pos.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Reportes\Ferreteria.Modules.Reportes.csproj" />
+  </ItemGroup>
+</Project>

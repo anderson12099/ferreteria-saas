@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pruebas de aislamiento multiempresa contra PostgreSQL real (P3 §10). Requieren Docker. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <!-- Algunas versiones de Testcontainers marcan constructores como obsoletos -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ferreteria.Api\Ferreteria.Api.csproj" />
+    <ProjectReference Include="..\..\src\Ferreteria.Migrations\Ferreteria.Migrations.csproj" />
+    <ProjectReference Include="..\..\src\Ferreteria.SharedKernel\Ferreteria.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Tenancy\Ferreteria.Modules.Tenancy.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Inventario\Ferreteria.Modules.Inventario.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Seguridad\Ferreteria.Modules.Seguridad.csproj" />
+  </ItemGroup>
+</Project>

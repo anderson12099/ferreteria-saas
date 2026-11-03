@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Módulo IMP (ADR-011). Todo internal salvo Contracts/ y el registro del módulo (ADR-012). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Ferreteria.SharedKernel\Ferreteria.SharedKernel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ferreteria.Modules.Importacion.Tests" />
+  </ItemGroup>
+</Project>

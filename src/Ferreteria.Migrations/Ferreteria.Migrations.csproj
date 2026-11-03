@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Migraciones EF Core de todos los módulos y migrador (ADR-034).
+    Es ejecutable: dotnet run (con este proyecto) aplica migraciones, RLS y permisos; con el comando semilla crea la empresa inicial.
+    También es el proyecto de inicio para dotnet ef migrations add.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ferreteria.Composicion\Ferreteria.Composicion.csproj" />
+  </ItemGroup>
+</Project>
