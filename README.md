@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Ferretería SaaS
 
 Plataforma SaaS multiempresa para ferreterías (ERP + POS). Diseño aprobado en `docs/` (P1–P9; decisiones en `docs/03-registro-decisiones.md`).
@@ -84,3 +85,13 @@ Si imprime sin mostrar el diálogo y el ancho de 80 mm es correcto, la prueba de
 ## Convenciones
 
 Commits con Conventional Commits en español (`feat(pos): …`), ramas cortas y pull request con CI verde (ADR-051, ADR-052).
+=======
+# ferreteria-app (Angular 21 PWA)
+
+`npm start` levanta http://localhost:4200 y reenvía `/api` a la API local (http://localhost:5080) mediante `proxy.conf.json`.
+`vercel.json` define el reenvío de `/api` en Vercel: reemplazar la URL de la API al desplegar (P8).
+
+Nota: instalar siempre con el `package-lock.json` incluido (`npm install` o `npm ci`). npm 10.9 falla al resolver
+desde cero una dependencia opcional de `jsdom` ("Cannot read properties of null (reading 'edgesOut')");
+para agregar paquetes nuevos se recomienda npm 11 (`npm install -g npm@11`).
+>>>>>>> f4da786bfc8c7b22e159b99615510fd28b72d119

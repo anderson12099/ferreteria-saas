@@ -1,7 +1,12 @@
+<<<<<<< HEAD
+=======
+# Editor configuration, see https://editorconfig.org
+>>>>>>> f4da786bfc8c7b22e159b99615510fd28b72d119
 root = true
 
 [*]
 charset = utf-8
+<<<<<<< HEAD
 end_of_line = lf
 insert_final_newline = true
 indent_style = space
@@ -17,3 +22,17 @@ end_of_line = crlf
 [*.cs]
 csharp_style_namespace_declarations = file_scoped:warning
 dotnet_sort_system_directives_first = true
+=======
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.ts]
+quote_type = single
+ij_typescript_use_double_quotes = false
+
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
+>>>>>>> f4da786bfc8c7b22e159b99615510fd28b72d119
