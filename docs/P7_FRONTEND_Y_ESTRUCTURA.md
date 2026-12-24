@@ -12,11 +12,11 @@
 
 | Tema | Decisión propuesta |
 |---|---|
-| Organización del frontend | **Una carpeta por módulo de negocio**, igual que el backend (TEN, SEG, INV, IMP, POS, REP, plataforma), con rutas cargadas bajo demanda |
+| Organización del frontend | **Una carpeta por módulo de negocio**, igual que el backend (TEN, SEG, CFG, INV, IMP, POS, REP, plataforma), con rutas cargadas bajo demanda |
 | Componentes | **Standalone** y **zoneless** (comportamiento por defecto de Angular 21) |
 | Estado | **Signals de Angular** en servicios por funcionalidad. **Sin NgRx**: para una sola persona y este tamaño agrega ceremonia sin resolver un problema real |
 | Acceso a la API | **Cliente TypeScript generado desde OpenAPI** (tipos idénticos al backend) + interceptores |
-| Diseño visual | **Sistema visual nuevo** (ADR-000) sobre PrimeNG con **tokens de diseño** propios; el mockup solo aporta flujos |
+| Diseño visual | **Sistema visual nuevo** (ADR-000) sobre PrimeNG con **tokens de diseño** propios; CFG puede personalizar por empresa solo los tokens de marca aprobados (ADR-064) |
 | POS | Layout propio a pantalla completa, pensado para **tableta táctil y teclado**, con servicios offline separados |
 | Repositorio | **Monorepo** en GitHub: backend, frontend, documentación y CI juntos |
 | Git | **Trunk-based**: `main` protegida + ramas cortas + pull request con CI obligatorio, aun trabajando solo |
@@ -84,6 +84,7 @@ Los flujos del mockup sirven como lista de verificación (ADR-000).
 |---|---|
 | Autenticación | Iniciar sesión · Elegir empresa · Recuperar contraseña · Restablecer contraseña · Configurar PIN (Administrador) |
 | TEN | Datos de la empresa · Sucursales (con su bodega) · Configuración (recibo, IVA) |
+| CFG | Marca de empresa: logotipo y colores primario/secundario; previsualizar, guardar y restaurar valores predeterminados |
 | SEG | Usuarios y membresías · Roles y permisos · Auditoría |
 | INV | Productos (lista, crear, editar) · Precios por sucursal · Códigos de barras · Categorías y marcas · Existencias por sucursal · Kárdex de un producto · Ajuste de inventario |
 | IMP | Descargar plantilla → Cargar → Previsualizar y corregir → Confirmar → Resumen |
@@ -94,6 +95,7 @@ Los flujos del mockup sirven como lista de verificación (ADR-000).
 ### 2.3 Diseño visual
 
 - **Sistema nuevo**, no el del mockup (ADR-000). Tema de PrimeNG configurado con **tokens propios**: colores, tipografía, espaciado, radios. Modo claro por defecto; el oscuro es opcional.
+- CFG aplica los colores personalizados de la empresa activa solo después de autenticación y selección de empresa. Antes se muestra la marca base del SaaS; los datos se obtienen del endpoint de CFG y no de almacenamiento local no verificado.
 - **POS:** botones y objetivos táctiles grandes, alto contraste, todo operable con teclado (atajos para cobrar, buscar y cancelar), sin animaciones decorativas.
 - **Parte administrativa:** pensada primero para escritorio, adaptable a tableta. El celular sirve para consultas.
 - **Accesibilidad:** contraste AA, foco visible, etiquetas en todos los campos.

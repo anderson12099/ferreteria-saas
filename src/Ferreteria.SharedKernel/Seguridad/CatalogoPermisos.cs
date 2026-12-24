@@ -28,6 +28,8 @@ public static class CatalogoPermisos
     public const string DevolucionesRegistrar = "pos.devoluciones.registrar";
     public const string DescuentosAutorizar = "pos.descuentos.autorizar";
     public const string ReportesVer = "rep.reportes.ver";
+    public const string MarcaVer = "cfg.marca.ver";
+    public const string MarcaGestionar = "cfg.marca.gestionar";
 
     public static readonly IReadOnlyList<DefinicionPermiso> Todos =
     [
@@ -50,5 +52,7 @@ public static class CatalogoPermisos
         new(DevolucionesRegistrar, "POS", "Registrar devoluciones"),
         new(DescuentosAutorizar, "POS", "Autorizar descuentos"),
         new(ReportesVer, "REP", "Consultar reportes"),
+        new(MarcaVer, "CFG", "Consultar la marca de la empresa"),
+        new(MarcaGestionar, "CFG", "Cambiar el logotipo y colores de la empresa"),
     ];
 }

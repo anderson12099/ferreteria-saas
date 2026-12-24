@@ -26,15 +26,32 @@ public static class Semilla
         var contexto = new ContextoEmpresa();
         await using var db = ConfiguracionDatos.CrearContexto(cadenaPropietario, contexto, ModulosDelSistema.Todos);
 
-        var empresaId = await AltaEmpresa.CrearAsync(
-            db,
-            contexto,
-            new DatosAltaEmpresa("NIT", datos.Nit, datos.DigitoVerificacion, datos.RazonSocial, datos.NombreComercial),
-            ct);
+        var existente = await AltaEmpresa.BuscarIdAsync(db, "NIT", datos.Nit, ct);
+        Guid empresaId;
+        if (existente is { } empresaExistente)
+        {
+            empresaId = empresaExistente;
+            contexto.Establecer(empresaId);
+        }
+        else
+        {
+            empresaId = await AltaEmpresa.CrearAsync(
+                db,
+                contexto,
+                new DatosAltaEmpresa("NIT", datos.Nit, datos.DigitoVerificacion, datos.RazonSocial, datos.NombreComercial),
+                ct);
+        }
 
         await AltaSeguridad.CrearRolesYAdministradorAsync(
             db, datos.CorreoAdministrador, datos.NombreAdministrador, datos.ClaveAdministrador, ct);
 
         return empresaId;
+    }
+
+    /// <summary>Cambia la contraseña de un usuario y lo desbloquea (comando "clave").</summary>
+    public static async Task<bool> RestablecerClaveAsync(string cadenaPropietario, string correo, string clave, CancellationToken ct)
+    {
+        await using var db = ConfiguracionDatos.CrearContexto(cadenaPropietario, new ContextoEmpresa(), ModulosDelSistema.Todos);
+        return await AltaSeguridad.RestablecerClaveAsync(db, correo, clave, ct);
     }
 }

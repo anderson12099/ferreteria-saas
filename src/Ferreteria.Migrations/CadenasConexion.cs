@@ -7,7 +7,7 @@ namespace Ferreteria.Migrations;
 internal static class CadenasConexion
 {
     public const string Local =
-        "Host=localhost;Port=5433;Database=ferreteria;Username=ferreteria_owner;Password=solo_local_owner";
+        "Host=localhost;Port=5432;Database=ferreteria;Username=ferreteria_owner;Password=solo_local_owner";
 
     public static string Propietario(string[] args)
     {

@@ -12,7 +12,7 @@ public static class SeguridadBaseDatos
     public const string RolAplicacion = "app_runtime";
 
     /// <summary>Esquemas de los módulos (ADR-013).</summary>
-    public static readonly string[] Esquemas = ["ten", "seg", "inv", "imp", "pos", "infra"];
+    public static readonly string[] Esquemas = ["ten", "seg", "cfg", "inv", "imp", "pos", "infra"];
 
     /// <summary>Tablas con tenant_id que, por diseño, no llevan RLS (tablas de plataforma, P4 §2).</summary>
     public static readonly string[] ExcepcionesRls = ["ten.suscripcion", "ten.empresa_modulo"];
@@ -21,6 +21,9 @@ public static class SeguridadBaseDatos
 
     /// <summary>Tablas globales (sin tenant_id) que la aplicación sí debe escribir: la identidad del usuario (login, bloqueo).</summary>
     public static readonly string[] GlobalesEscribibles = ["seg.usuario"];
+
+    /// <summary>Tablas de negocio inmutables: la aplicación puede consultar e insertar, nunca editar ni borrar.</summary>
+    public static readonly string[] SoloInsertables = ["seg.auditoria"];
 
     /// <summary>
     /// Función SECURITY DEFINER para listar las membresías de un usuario antes de tener empresa activa
@@ -57,6 +60,7 @@ public static class SeguridadBaseDatos
           esquemas text[] := @esquemas;
           excepciones text[] := @excepciones;
           escribibles text[] := @escribibles;
+          solo_insertables text[] := @soloInsertables;
           condicion text := 'tenant_id = nullif(current_setting(''app.tenant_id'', true), '''')::uuid';
           es_negocio boolean;
         begin
@@ -78,7 +82,12 @@ public static class SeguridadBaseDatos
 
             if es_negocio then
               -- Tabla de negocio: DML para la aplicación, protegido por RLS forzado.
-              execute format('grant select, insert, update, delete on %I.%I to app_runtime', t.esquema, t.tabla);
+              if (t.esquema || '.' || t.tabla) = any(solo_insertables) then
+                execute format('grant select, insert on %I.%I to app_runtime', t.esquema, t.tabla);
+                execute format('revoke update, delete on %I.%I from app_runtime', t.esquema, t.tabla);
+              else
+                execute format('grant select, insert, update, delete on %I.%I to app_runtime', t.esquema, t.tabla);
+              end if;
               execute format('alter table %I.%I enable row level security', t.esquema, t.tabla);
               execute format('alter table %I.%I force row level security', t.esquema, t.tabla);
               -- Se recrea siempre: si la condición cambia en el código, se aplica.
@@ -115,7 +124,8 @@ public static class SeguridadBaseDatos
         var sql = Script
             .Replace("@esquemas", ArregloSql(Esquemas), StringComparison.Ordinal)
             .Replace("@excepciones", ArregloSql(ExcepcionesRls), StringComparison.Ordinal)
-            .Replace("@escribibles", ArregloSql(GlobalesEscribibles), StringComparison.Ordinal);
+            .Replace("@escribibles", ArregloSql(GlobalesEscribibles), StringComparison.Ordinal)
+            .Replace("@soloInsertables", ArregloSql(SoloInsertables), StringComparison.Ordinal);
 
         await using (var comando = new NpgsqlCommand(sql, conexion))
         {

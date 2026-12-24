@@ -3,6 +3,7 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.*" />
     <PackageReference Include="Npgsql" Version="10.*" />
     <PackageReference Include="Serilog.AspNetCore" Version="9.*" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ferreteria.Composicion\Ferreteria.Composicion.csproj" />

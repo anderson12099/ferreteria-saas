@@ -1,4 +1,5 @@
 using System.Reflection;
+using Ferreteria.Modules.Configuracion;
 using Ferreteria.Modules.Importacion;
 using Ferreteria.Modules.Inventario;
 using Ferreteria.Modules.Pos;
@@ -20,6 +21,7 @@ public sealed class DependenciasEntreModulosTests
     {
         [typeof(TenancyModule).Assembly] = [],
         [typeof(SeguridadModule).Assembly] = ["Ferreteria.Modules.Tenancy"],
+        [typeof(ConfiguracionModule).Assembly] = ["Ferreteria.Modules.Seguridad", "Ferreteria.Modules.Tenancy"],
         [typeof(InventarioModule).Assembly] = ["Ferreteria.Modules.Tenancy", "Ferreteria.Modules.Importacion"],
         [typeof(ImportacionModule).Assembly] = [],
         [typeof(PosModule).Assembly] = ["Ferreteria.Modules.Tenancy", "Ferreteria.Modules.Inventario"],

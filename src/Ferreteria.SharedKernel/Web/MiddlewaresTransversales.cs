@@ -44,7 +44,10 @@ public sealed class ContextoEmpresaMiddleware(RequestDelegate next, ILogger<Cont
         if (http.User.Identity?.IsAuthenticated == true)
         {
             usuario = Guid.TryParse(http.User.FindFirst(Reclamos.Usuario)?.Value, out var u) ? u : null;
-            if (Guid.TryParse(http.User.FindFirst(Reclamos.Empresa)?.Value, out var e))
+            // Un nuevo inicio de sesión reemplaza la sesión actual: no hereda la empresa de la cookie anterior
+            // (si la heredara, la búsqueda del usuario correría con empresa fijada y sin transacción).
+            var esIngreso = http.Request.Path.StartsWithSegments("/api/auth/ingresar");
+            if (!esIngreso && Guid.TryParse(http.User.FindFirst(Reclamos.Empresa)?.Value, out var e))
             {
                 empresa = e;
                 contexto.Establecer(e, usuario);
@@ -111,7 +114,12 @@ public sealed class EncabezadosSeguridadMiddleware(RequestDelegate next)
         h["X-Content-Type-Options"] = "nosniff";
         h["X-Frame-Options"] = "DENY";
         h["Referrer-Policy"] = "no-referrer";
-        h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+        // Swagger UI (solo desarrollo) necesita cargar sus scripts y estilos: no se le aplica la CSP estricta de la API.
+        if (!http.Request.Path.StartsWithSegments("/swagger"))
+        {
+            h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+        }
+
         return next(http);
     }
 }

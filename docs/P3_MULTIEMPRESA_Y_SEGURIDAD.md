@@ -141,6 +141,7 @@ sequenceDiagram
 ### 8.2 Autorización
 
 - **Permisos granulares** con formato `modulo.recurso.accion` (por ejemplo `inv.productos.editar`, `pos.caja.cerrar`, `pos.ventas.anular`) y **roles por empresa** que agrupan permisos. Cada empresa puede crear los suyos.
+- Para CFG (ADR-064), `cfg.marca.ver` permite consultar la marca de la empresa activa y `cfg.marca.gestionar` permite actualizarla. Los roles iniciales reciben lectura; solo Administrador recibe gestión. La API deriva el tenant de la sesión y exige el permiso de gestión al escribir.
 - **Plantillas de roles iniciales (Confirmado):** Administrador, General y Cajero (detalle en P4 §4.2; Bodeguero eliminado).
 - Políticas de ASP.NET por endpoint. Ningún endpoint sin política explícita: una prueba automática lo verifica.
 - **Alcance por sucursal** en la membresía (§4).
@@ -165,7 +166,14 @@ sequenceDiagram
 - También se registran eventos de seguridad: inicios de sesión exitosos y fallidos, cambios de contraseña y accesos de soporte.
 - Cada registro guarda empresa, usuario, fecha y hora, entidad, acción, valores anteriores y nuevos, IP y caja.
 
-### 8.5 Copias de seguridad y recuperación
+### 8.5 Marca visual por empresa (ADR-064)
+
+- La marca de CFG es información de negocio por tenant: la tabla lleva RLS forzado y política de aislamiento; el `tenant_id` se toma del contexto autenticado, nunca del cuerpo del cliente.
+- El logotipo se guarda en Storage privado, con una clave opaca bajo el prefijo del tenant. La API valida formato y tamaño; no se persisten URLs públicas ni se expone una credencial de Storage al navegador.
+- Los colores se validan como tokens semánticos permitidos y deben conservar contraste accesible. La configuración no admite CSS arbitrario ni puede modificar permisos.
+- Los cambios se registran en la auditoría existente. Restablecer valores equivale a quitar la personalización y volver a los tokens predeterminados.
+
+### 8.6 Copias de seguridad y recuperación
 
 | Capa | Propuesta |
 |---|---|
@@ -177,7 +185,7 @@ sequenceDiagram
 | Exportación por empresa | Exportación completa de los datos de una empresa (portabilidad y fin de contrato) |
 | *Futuro* | Recuperación a un punto en el tiempo (PITR) de Supabase cuando el volumen de clientes lo justifique (USD 100/mes por 7 días según la página de precios) |
 
-### 8.6 Dispositivo del POS
+### 8.7 Dispositivo del POS
 
 - IndexedDB **no está cifrado**. Solo se guarda el catálogo y las ventas pendientes; en el MVP, las ventas de contado no requieren datos personales del cliente.
 - Cada caja se registra en un equipo y queda vinculada a una sucursal. Sincronizar exige un usuario con permiso sobre esa caja.

@@ -3,7 +3,7 @@
 **Proyecto:** Plataforma SaaS multiempresa para ferreterías
 **Fecha:** 2026-11-02 · **Estado:** Aprobado (2026-11-02)
 **Respeta:** ADR-000 a ADR-026, RN-POS-001, RN-POS-002
-**Alcance:** empresas, planes y suscripciones, usuarios, roles, permisos, sucursales, bodegas, productos, variantes, códigos de barras, existencias, movimientos de inventario, auditoría, más las tablas de soporte del MVP (importación y outbox).
+**Alcance:** empresas, configuración visual por empresa (CFG, ADR-064), planes y suscripciones, usuarios, roles, permisos, sucursales, bodegas, productos, variantes, códigos de barras, existencias, movimientos de inventario, auditoría, más las tablas de soporte del MVP (importación y outbox).
 **Fuera de alcance:** ventas, pagos, caja, clientes, proveedores (P5); producción y centros de costos (P6).
 
 ---
@@ -29,7 +29,7 @@
 
 | Regla | Detalle |
 |---|---|
-| Nombres | `snake_case`, en español, singular. Un esquema por módulo: `ten`, `seg`, `inv`, `imp`, `infra` (ADR-013) |
+| Nombres | `snake_case`, en español, singular. Un esquema por módulo: `ten`, `seg`, `cfg`, `inv`, `imp`, `infra` (ADR-013, ADR-064) |
 | Llave primaria | `id uuid` **v7**, generado en la aplicación (`Guid.CreateVersion7()`) |
 | Multiempresa | `tenant_id uuid NOT NULL` como **primera columna** en tablas de negocio, con RLS (ADR-017). Llaves únicas e índices empiezan por `tenant_id` |
 | Llaves foráneas | **Compuestas con `tenant_id`** entre tablas de negocio: `(tenant_id, x_id) → tabla(tenant_id, id)`. Requiere `UNIQUE (tenant_id, id)` en cada tabla referenciada |
@@ -57,6 +57,7 @@ erDiagram
     EMPRESA ||--o{ EMPRESA_MODULO : habilita
     MODULO ||--o{ EMPRESA_MODULO : ""
     EMPRESA ||--|| EMPRESA_CONFIGURACION : configura
+    EMPRESA ||--|| MARCA_EMPRESA : personaliza
     EMPRESA ||--o{ SUCURSAL : tiene
     SUCURSAL ||--o{ BODEGA : tiene
 
@@ -116,12 +117,11 @@ Todas las tablas de negocio llevan además `tenant_id uuid NN`, las columnas de 
 | creado_en | timestamptz | NN | |
 UQ (tipo_documento, numero_documento).
 
-**`ten.empresa_configuracion`** — Preferencias de operación de la empresa. *Con RLS.*
+**`ten.empresa_configuracion`** — Preferencias de operación de la empresa. *Con RLS.* La marca visual pertenece a CFG (ADR-064).
 | Columna | Tipo | Restricción | Nota |
 |---|---|---|---|
 | tenant_id | uuid | PK, FK → empresa | 1:1 |
 | precios_incluyen_iva | boolean | NN, default true | Supuesto M2 |
-| logo_ruta | text | | Ruta en Supabase Storage |
 | pie_recibo | text | | Texto libre del recibo |
 | ajustes | jsonb | NN, default '{}' | Preferencias menores sin estructura fija (por ejemplo, formato de impresión). **No** guarda reglas de negocio |
 
@@ -387,6 +387,19 @@ IX (tenant_id, producto_id, bodega_id, ocurrido_en). **UQ (tenant_id, documento_
 | intentos | int | NN, default 0 |
 | ultimo_error | text | |
 IX parcial (creado_en) WHERE procesado_en IS NULL.
+
+### 4.5 Esquema `cfg` — configuración visual por empresa (ADR-064)
+
+**`cfg.marca_empresa`** — Personalización visual del tenant. Una fila por empresa; el nombre legal y comercial siguen en `ten.empresa`. *Con RLS.*
+| Columna | Tipo | Restricción | Nota |
+|---|---|---|---|
+| tenant_id | uuid | PK, FK → ten.empresa(id) | Identidad del tenant; asignada desde la sesión |
+| logo_ruta | text | | Clave opaca de un objeto en Storage privado; nunca una URL pública |
+| color_primario | text | | Token semántico validado; null = valor predeterminado del tema |
+| color_secundario | text | | Token semántico validado; null = valor predeterminado del tema |
+| actualizado_en | timestamptz | NN | UTC; el cambio se registra también en `seg.auditoria` |
+
+La tabla no almacena CSS arbitrario ni datos de autorización. `seg.permiso` conserva el catálogo de permisos; `cfg.marca.ver` habilita lectura a los roles iniciales y `cfg.marca.gestionar` solo al Administrador. El borrado de la personalización restaura los tokens por defecto; no elimina el registro tenant.
 
 ---
 

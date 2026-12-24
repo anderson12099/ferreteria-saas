@@ -47,7 +47,8 @@ Códigos según `02-convenciones-documentacion.md`.
 
 | Módulo | Código | Responsabilidad | Fase |
 |---|---|---|---|
-| Empresas y estructura | **TEN** | Empresas (tenants), sucursales, bodegas, planes, activación de módulos, configuración | MVP |
+| Empresas y estructura | **TEN** | Empresas (tenants), identidad legal, sucursales, bodegas, planes y módulos habilitados | MVP |
+| Configuración visual | **CFG** | Logotipo y colores semánticos de la marca por empresa; no modifica la identidad legal de TEN | MVP, alcance inicial ADR-064 |
 | Seguridad | **SEG** | Usuarios, roles, permisos, sesiones, auditoría | MVP |
 | Productos e inventario | **INV** | Catálogo, códigos de barras, precios, existencias por bodega, movimientos | MVP |
 | Importación | **IMP** | Motor genérico: plantilla → carga → previsualización → validación → corrección → confirmación → resumen | MVP |
@@ -66,6 +67,9 @@ Códigos según `02-convenciones-documentacion.md`.
 flowchart TD
     SK["SharedKernel<br/>(contexto de empresa y usuario, tipos comunes)"]
     TEN["TEN · Empresas"] --> SK
+    CFG["CFG · Marca visual por empresa"] --> SK
+    CFG --> TENc["TEN (contrato público)"]
+    CFG --> SEGc["SEG (contrato público)"]
     SEG["SEG · Seguridad"] --> SK
     SEG --> TEN
     INV["INV · Productos e inventario"] --> TEN
@@ -75,7 +79,7 @@ flowchart TD
     IMP["IMP · Importación"] --> SK
     REP["REP · Reportes<br/>(solo lectura)"] -. "vistas de lectura" .-> INV
     REP -. "vistas de lectura" .-> POS
-    API["Host API<br/>(composición, autenticación, middleware)"] --> TEN & SEG & INV & IMP & POS & REP
+    API["Host API<br/>(composición, autenticación, middleware)"] --> TEN & CFG & SEG & INV & IMP & POS & REP
 ```
 
 **Reglas:**

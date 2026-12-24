@@ -1,3 +1,4 @@
+| ADR-064 | CFG es dueño de la marca visual por empresa (logotipo y colores semánticos); TEN conserva la identidad legal y preferencias operativas. La marca usa `ten.empresa.nombre_comercial` como nombre visible; el Administrador puede cambiarla y los miembros autenticados pueden verla. Configuración separada por tenant, RLS y almacenamiento privado de logotipos. No incluye aprobaciones de inventario ni roles configurables | Aprobada (2026-12-04) | P11 |
 # Registro de decisiones (actualizar al cerrar cada paso)
 
 > Copia aquí los ADRs aprobados. Claude debe tratar esto como verdad vigente.

@@ -20,6 +20,13 @@ public sealed record DatosAltaEmpresa(
 /// </summary>
 public static class AltaEmpresa
 {
+    public static Task<Guid?> BuscarIdAsync(
+        AppDbContext db, string tipoDocumento, string numeroDocumento, CancellationToken ct) =>
+        db.Set<Empresa>()
+            .Where(e => e.TipoDocumento == tipoDocumento && e.NumeroDocumento == numeroDocumento.Trim())
+            .Select(e => (Guid?)e.Id)
+            .FirstOrDefaultAsync(ct);
+
     public static async Task<Guid> CrearAsync(AppDbContext db, ContextoEmpresa contexto, DatosAltaEmpresa datos, CancellationToken ct)
     {
         if (contexto.EmpresaId is not null)

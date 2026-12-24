@@ -1,0 +1,248 @@
+{
+  "info": {
+    "name": "Ferretería SaaS — API local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Orden: 1) Salud, 2) Ingresar, 3) Sesión, 4) el resto. Postman guarda la cookie de sesión automáticamente; los scripts de la colección copian la cookie XSRF-TOKEN al encabezado X-XSRF-TOKEN que exigen los POST/PUT/DELETE (ADR-023)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5080"
+    },
+    {
+      "key": "correo",
+      "value": "tu-correo@ejemplo.com"
+    },
+    {
+      "key": "clave",
+      "value": "tu-clave-de-10-o-mas"
+    },
+    {
+      "key": "xsrf",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Envía el token antiforgery guardado (ver script de pruebas de la colección).",
+          "const xsrf = pm.collectionVariables.get('xsrf');",
+          "if (xsrf) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: xsrf }); }"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Cada vez que la API emite la cookie XSRF-TOKEN, se guarda para las siguientes peticiones.",
+          "const token = pm.cookies.get('XSRF-TOKEN');",
+          "if (token) { pm.collectionVariables.set('xsrf', decodeURIComponent(token)); }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Salud",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/salud",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "salud"
+          ]
+        },
+        "description": "Debe responder estado ok, baseDeDatos ok."
+      }
+    },
+    {
+      "name": "2. Ingresar",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/ingresar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "ingresar"
+          ]
+        },
+        "description": "Inicia sesión. No exige X-XSRF-TOKEN. Si el usuario tiene varias empresas, responde requiereElegirEmpresa=true: usa 'Elegir empresa'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{correo}}\",\n  \"clave\": \"{{clave}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Sesión actual",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/sesion",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "sesion"
+          ]
+        },
+        "description": "Usuario, empresa activa y permisos. También renueva la cookie XSRF-TOKEN."
+      }
+    },
+    {
+      "name": "4. Elegir empresa",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/empresa",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "empresa"
+          ]
+        },
+        "description": "Solo si el usuario pertenece a varias empresas.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"empresaId\": \"PEGA-AQUI-EL-ID-DE-LA-EMPRESA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Sucursales",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ten/sucursales",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ten",
+            "sucursales"
+          ]
+        },
+        "description": "Requiere empresa activa y permiso ten.sucursales.ver."
+      }
+    },
+    {
+      "name": "6. Marca: consultar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cfg/marca",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cfg",
+            "marca"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "7. Marca: actualizar colores",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cfg/marca",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cfg",
+            "marca"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"colorPrimario\": \"#1E4DB7\",\n  \"colorSecundario\": \"#F59E0B\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Token CSRF (manual)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "csrf"
+          ]
+        },
+        "description": "Renueva la cookie XSRF-TOKEN si una petición responde SEG.CSRF."
+      }
+    },
+    {
+      "name": "9. Salir",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/salir",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "salir"
+          ]
+        },
+        "description": "Cierra la sesión."
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+**Fuente de verdad:** `03-registro-decisiones.md` (ADR-000 a ADR-064 + reglas RN). Este documento resume y enlaza; el detalle está en los documentos de cada paso. Revisión 2026-12-04: se incorpora CFG según ADR-064; el checklist global de aprobación sigue pendiente.
 # P9 — Documento de arquitectura consolidado (puerta final)
 
 **Proyecto:** Plataforma SaaS multiempresa para ferreterías — *Ferretería 20 de Julio* como primer cliente
@@ -79,7 +80,7 @@ flowchart TB
     subgraph Vercel["Vercel"]
         API["ASP.NET Core .NET 10 · monolito modular"]
         subgraph Mods["Módulos (un proyecto c/u, internal por defecto)"]
-            TEN["TEN"] --- SEG["SEG"] --- INV["INV"] --- IMP["IMP"] --- POS["POS"] --- REP["REP"]
+            TEN["TEN"] --- CFG["CFG"] --- SEG["SEG"] --- INV["INV"] --- IMP["IMP"] --- POS["POS"] --- REP["REP"]
         end
         SK["SharedKernel: TenantContext, Result, AppDbContext"]
         API --> Mods --> SK
@@ -95,6 +96,7 @@ flowchart TB
 ```
 
 - **Monolito modular** (ADR-010): módulos TEN, SEG, INV, IMP, POS (con caja y pagos), REP (ADR-011). Dependencias en un solo sentido, verificadas en CI.
+- **CFG** (ADR-064) es dueño de la marca visual por empresa; TEN conserva la identidad legal y preferencias operativas. La primera entrega de CFG es logotipo y colores semánticos, sin aprobaciones de inventario ni roles configurables.
 - **Dentro de cada módulo** (ADR-012): vertical slices; dominio rico solo en ventas, inventario y caja.
 - **Datos** (ADR-013): un `AppDbContext`, un esquema PostgreSQL por módulo, entidades `internal`.
 - **Comunicación** (ADR-014): contratos síncronos en la misma transacción; outbox para efectos posteriores; REP lee vistas SQL.
@@ -125,6 +127,7 @@ flowchart TB
 | Esquema | Tablas |
 |---|---|
 | `ten` | empresa, empresa_configuracion, plan, modulo, plan_modulo, suscripcion, empresa_modulo, sucursal, bodega |
+| `cfg` | marca_empresa (logotipo y tokens de color por tenant; RLS) |
 | `seg` | usuario (+ PIN del Administrador), membresia, permiso, rol, rol_permiso, membresia_rol, membresia_sucursal, acceso_soporte, auditoria |
 | `inv` | unidad_medida, categoria, marca, producto_grupo, producto, precio_sucursal, codigo_barras, existencia, movimiento |
 | `pos` | medio_pago, caja, sesion_caja, arqueo, venta, venta_linea, pago, devolucion |
@@ -216,6 +219,8 @@ No se encontraron contradicciones entre las reglas de negocio confirmadas (RN-PO
 
 **Supuesto de esfuerzo:** un desarrollador **a tiempo completo** con apoyo de IA. A medio tiempo, el plan se acerca al doble y supera los 3 meses.
 
+Con ADR-064, CFG (marca visual por empresa) es el primer módulo P11 después de terminar P10 y antes de INV. El Gantt actual no incluye este alcance ni estima su duración; debe recalcularse antes de tratar las 12 semanas como compromiso.
+
 ```mermaid
 gantt
     dateFormat  YYYY-MM-DD
@@ -226,7 +231,8 @@ gantt
     P10.2 Migraciones + multiempresa + T1–T16 :a2, after a1, 7d
     P10.3-5 Auth, roles, errores, frontend base, CI, README :a3, after a2, 7d
     section Módulos (P11+)
-    INV productos, precios, códigos, existencias, ajustes :b1, after a3, 14d
+    CFG marca visual por empresa (duración por estimar) :milestone, cfg0, after a3, 0d
+    INV productos, precios, códigos, existencias, ajustes :b1, after cfg0, 14d
     IMP importación Excel                 :b2, after b1, 7d
     POS caja, sesión, venta, pagos, PIN, recibo :b3, after b2, 14d
     POS offline + sincronización          :b4, after b3, 7d
