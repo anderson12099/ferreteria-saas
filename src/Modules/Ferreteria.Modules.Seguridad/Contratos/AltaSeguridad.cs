@@ -24,6 +24,12 @@ public static class AltaSeguridad
         ValidarClave(clave);
         await using var tx = await IniciarTransaccionSiFaltaAsync(db, ct);
 
+        if (await db.Set<Rol>().AnyAsync(ct) || await db.Set<Membresia>().AnyAsync(ct))
+        {
+            throw new InvalidOperationException(
+                "La empresa ya tiene roles o membresías; no se puede volver a ejecutar el aprovisionamiento inicial.");
+        }
+
         var roles = new Dictionary<string, Rol>();
         foreach (var (nombre, (descripcion, permisos)) in PlantillasRoles.Todas)
         {
@@ -87,6 +93,27 @@ public static class AltaSeguridad
     /// <summary>Las consultas con empresa deben ir en transacción (ADR-019); se abre una si el llamador no la abrió.</summary>
     private static async Task<IDbContextTransaction?> IniciarTransaccionSiFaltaAsync(AppDbContext db, CancellationToken ct) =>
         db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+
+    /// <summary>
+    /// Herramienta de soporte local (comando "clave" del migrador, rol propietario): cambia la contraseña de un
+    /// usuario y lo desbloquea. Cambia el sello de seguridad, así que cierra sus sesiones abiertas.
+    /// Devuelve false si el correo no existe.
+    /// </summary>
+    public static async Task<bool> RestablecerClaveAsync(AppDbContext db, string email, string clave, CancellationToken ct)
+    {
+        ValidarClave(clave);
+        var normalizado = Usuario.Normalizar(email);
+        var usuario = await db.Set<Usuario>().FirstOrDefaultAsync(u => u.EmailNormalizado == normalizado, ct);
+        if (usuario is null)
+        {
+            return false;
+        }
+
+        usuario.EstablecerPasswordHash(new PasswordHasher<Usuario>().HashPassword(usuario, clave));
+        usuario.RegistrarIngresoExitoso();
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
 
     /// <summary>Mínimo 10 caracteres, sin reglas de composición forzadas (P3 §8.1).</summary>
     public static void ValidarClave(string clave)

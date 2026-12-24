@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Tenancy\Ferreteria.Modules.Tenancy.csproj" />
     <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Seguridad\Ferreteria.Modules.Seguridad.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Configuracion\Ferreteria.Modules.Configuracion.csproj" />
     <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Inventario\Ferreteria.Modules.Inventario.csproj" />
     <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Importacion\Ferreteria.Modules.Importacion.csproj" />
     <ProjectReference Include="..\..\src\Modules\Ferreteria.Modules.Pos\Ferreteria.Modules.Pos.csproj" />

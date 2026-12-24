@@ -1,4 +1,5 @@
 using Ferreteria.Modules.Importacion;
+using Ferreteria.Modules.Configuracion;
 using Ferreteria.Modules.Inventario;
 using Ferreteria.Modules.Pos;
 using Ferreteria.Modules.Reportes;
@@ -15,6 +16,7 @@ public static class ModulosDelSistema
     [
         typeof(TenancyModule).Assembly,
         typeof(SeguridadModule).Assembly,
+        typeof(ConfiguracionModule).Assembly,
         typeof(InventarioModule).Assembly,
         typeof(ImportacionModule).Assembly,
         typeof(PosModule).Assembly,

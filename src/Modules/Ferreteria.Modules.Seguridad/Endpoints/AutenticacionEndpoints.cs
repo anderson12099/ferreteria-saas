@@ -93,6 +93,7 @@ internal static class AutenticacionEndpoints
         var ahora = reloj.GetUtcNow();
         var normalizado = Usuario.Normalizar(solicitud.Email);
         var usuario = await db.Set<Usuario>().FirstOrDefaultAsync(u => u.EmailNormalizado == normalizado, ct);
+         
 
         if (usuario is null)
         {

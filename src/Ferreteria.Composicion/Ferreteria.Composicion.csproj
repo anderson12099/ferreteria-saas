@@ -4,6 +4,7 @@
     <ProjectReference Include="..\Ferreteria.SharedKernel\Ferreteria.SharedKernel.csproj" />
     <ProjectReference Include="..\Modules\Ferreteria.Modules.Tenancy\Ferreteria.Modules.Tenancy.csproj" />
     <ProjectReference Include="..\Modules\Ferreteria.Modules.Seguridad\Ferreteria.Modules.Seguridad.csproj" />
+    <ProjectReference Include="..\Modules\Ferreteria.Modules.Configuracion\Ferreteria.Modules.Configuracion.csproj" />
     <ProjectReference Include="..\Modules\Ferreteria.Modules.Inventario\Ferreteria.Modules.Inventario.csproj" />
     <ProjectReference Include="..\Modules\Ferreteria.Modules.Importacion\Ferreteria.Modules.Importacion.csproj" />
     <ProjectReference Include="..\Modules\Ferreteria.Modules.Pos\Ferreteria.Modules.Pos.csproj" />

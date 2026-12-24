@@ -3,8 +3,25 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "build: api",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/src/Ferreteria.Api/Ferreteria.Api.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build: migraciones",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/src/Ferreteria.Migrations/Ferreteria.Migrations.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "npm: start",
       "type": "npm",
       "script": "start",
+      "path": "web/ferreteria-app",
       "isBackground": true,
       "problemMatcher": {
         "owner": "typescript",
@@ -21,8 +38,10 @@
       }
     },
     {
+      "label": "npm: test",
       "type": "npm",
       "script": "test",
+      "path": "web/ferreteria-app",
       "isBackground": true,
       "problemMatcher": {
         "owner": "typescript",

@@ -299,6 +299,54 @@ public sealed class AislamientoTests(BaseDatosFixture bd)
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, ex.SqlState);
     }
 
+    [Fact(DisplayName = "T14d · La auditoría solo admite inserción y está aislada por empresa")]
+    public async Task T14d_auditoria_es_append_only_y_aislada()
+    {
+        var id = Guid.CreateVersion7();
+        await using (var conexion = new NpgsqlConnection(bd.CadenaApp))
+        {
+            await conexion.OpenAsync();
+            await using var tx = await conexion.BeginTransactionAsync();
+            await FijarEmpresaAsync(conexion, tx, bd.EmpresaA);
+            await using var insertar = new NpgsqlCommand(
+                "insert into seg.auditoria (id, tenant_id, ocurrido_en, accion, entidad) values (@id, @tenant, @ahora, 'test', 'cfg.marca_empresa')",
+                conexion,
+                tx);
+            insertar.Parameters.AddWithValue("id", id);
+            insertar.Parameters.AddWithValue("tenant", bd.EmpresaA);
+            insertar.Parameters.AddWithValue("ahora", DateTimeOffset.UtcNow);
+            Assert.Equal(1, await insertar.ExecuteNonQueryAsync());
+            await tx.CommitAsync();
+        }
+
+        await using (var conexion = new NpgsqlConnection(bd.CadenaApp))
+        {
+            await conexion.OpenAsync();
+            await using var tx = await conexion.BeginTransactionAsync();
+            await FijarEmpresaAsync(conexion, tx, bd.EmpresaB);
+            await using var leer = new NpgsqlCommand("select count(*) from seg.auditoria where id = @id", conexion, tx);
+            leer.Parameters.AddWithValue("id", id);
+            Assert.Equal(0L, (long)(await leer.ExecuteScalarAsync())!);
+            await tx.CommitAsync();
+        }
+
+        foreach (var comandoSql in new[]
+        {
+            "update seg.auditoria set accion = 'alterada' where id = @id",
+            "delete from seg.auditoria where id = @id",
+        })
+        {
+            await using var conexion = new NpgsqlConnection(bd.CadenaApp);
+            await conexion.OpenAsync();
+            await using var tx = await conexion.BeginTransactionAsync();
+            await FijarEmpresaAsync(conexion, tx, bd.EmpresaA);
+            await using var modificar = new NpgsqlCommand(comandoSql, conexion, tx);
+            modificar.Parameters.AddWithValue("id", id);
+            var ex = await Assert.ThrowsAsync<PostgresException>(() => modificar.ExecuteNonQueryAsync());
+            Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, ex.SqlState);
+        }
+    }
+
     private static async Task FijarEmpresaAsync(NpgsqlConnection conexion, NpgsqlTransaction tx, Guid empresa)
     {
         await using var comando = new NpgsqlCommand("select set_config('app.tenant_id', @t, true)", conexion, tx);

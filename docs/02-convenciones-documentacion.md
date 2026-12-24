@@ -2,7 +2,7 @@
 
 ## Códigos
 - **RF-<MÓD>-nnn** requerimiento funcional · **RN-<MÓD>-nnn** regla de negocio · **RNF-nnn** no funcional · **HU-<MÓD>-nnn** historia de usuario · **ADR-nnn** decisión arquitectónica.
-- `<MÓD>` = INV, IMP, POS, CLI, PRV, COT, FAC, PRD, CCS, REP, EXT, ECO, TEN (multi-tenant), SEG.
+- `<MÓD>` = INV, IMP, POS, CLI, PRV, COT, FAC, PRD, CCS, REP, EXT, ECO, CFG (configuración visual por empresa), TEN (multi-tenant), SEG.
 
 ## Plantilla de ADR
 ```

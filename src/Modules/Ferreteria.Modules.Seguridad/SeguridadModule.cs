@@ -1,4 +1,5 @@
 using Ferreteria.Modules.Seguridad.Autenticacion;
+using Ferreteria.Modules.Seguridad.Contratos;
 using Ferreteria.Modules.Seguridad.Endpoints;
 using Ferreteria.SharedKernel.Seguridad;
 using Ferreteria.SharedKernel.Web;
@@ -29,6 +30,7 @@ public static class SeguridadModule
         services.AddHttpContextAccessor();
         services.AddScoped<ServicioMembresias>();
         services.AddScoped<ServicioPermisos>();
+        services.AddScoped<IRegistroAuditoria, RegistroAuditoria>();
         services.AddScoped<Sesiones>();
         services.AddScoped<IAuthorizationHandler, PermisoHandler>();
         services.AddScoped<IValidator<IngresarSolicitud>, IngresarValidador>();

@@ -18,10 +18,12 @@ public static class PlantillasRoles
             {
                 CatalogoPermisos.SucursalesVer, CatalogoPermisos.ProductosVer, CatalogoPermisos.InventarioVer,
                 CatalogoPermisos.Vender, CatalogoPermisos.CajaOperar, CatalogoPermisos.VentasVer, CatalogoPermisos.ReportesVer,
+                CatalogoPermisos.MarcaVer,
             }),
             [Cajero] = ("Vende y maneja su caja", new[]
             {
                 CatalogoPermisos.ProductosVer, CatalogoPermisos.Vender, CatalogoPermisos.CajaOperar, CatalogoPermisos.VentasVer,
+                CatalogoPermisos.MarcaVer,
             }),
         };
 }

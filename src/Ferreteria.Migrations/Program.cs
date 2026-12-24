@@ -7,6 +7,7 @@ namespace Ferreteria.Migrations;
 ///   dotnet run --project src/Ferreteria.Migrations                  → aplica migraciones, RLS y permisos
 ///   dotnet run --project src/Ferreteria.Migrations -- semilla --empresa "Ferretería 20 de Julio" --nit 900123456 --dv 7
 ///       --correo admin@ejemplo.com --nombre "Nombre Apellido" --clave "minimo-10-caracteres"
+///       Si la empresa ya existe y aún no tiene roles/membresías, completa su aprovisionamiento.
 ///   Opcional en ambos: --conexion "cadena del rol propietario"
 /// </summary>
 internal static class Arranque
@@ -29,7 +30,18 @@ internal static class Arranque
                 ClaveAdministrador: Valor(args, "--clave"));
 
             var id = await Semilla.CrearEmpresaAsync(cadena, datos, CancellationToken.None);
-            Console.WriteLine($"Empresa creada: {empresa} ({id}). Ya puedes iniciar sesión con {datos.CorreoAdministrador}.");
+            Console.WriteLine($"Empresa aprovisionada: {empresa} ({id}). Ya puedes iniciar sesión con {datos.CorreoAdministrador}.");
+            return;
+        }
+
+        if (args.Length > 0 && args[0] == "clave")
+        {
+            // Soporte local: dotnet run --project src/Ferreteria.Migrations -- clave --correo x@y.com --clave "nueva-clave-10+"
+            var correo = Valor(args, "--correo");
+            var encontrado = await Semilla.RestablecerClaveAsync(cadena, correo, Valor(args, "--clave"), CancellationToken.None);
+            Console.WriteLine(encontrado
+                ? $"Contraseña actualizada y usuario desbloqueado: {correo}."
+                : $"No existe un usuario con el correo {correo}. Créalo con el comando semilla.");
             return;
         }
 

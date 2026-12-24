@@ -1,7 +1,41 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  // Depuración local. Backend: extensión "C# Dev Kit" (ms-dotnettools.csdevkit). Frontend: Chrome.
   "version": "0.2.0",
   "configurations": [
+    {
+      // F5: compila y arranca la API con depurador en http://localhost:5080 (Swagger en /swagger).
+      "name": "API (.NET) - iniciar",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: api",
+      "program": "${workspaceFolder}/src/Ferreteria.Api/bin/Debug/net10.0/Ferreteria.Api.dll",
+      "cwd": "${workspaceFolder}/src/Ferreteria.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5080"
+      },
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "justMyCode": true
+    },
+    {
+      // Para engancharse a una API que ya arrancaste con "dotnet run" en la consola.
+      "name": "API (.NET) - adjuntar a proceso",
+      "type": "coreclr",
+      "request": "attach",
+      "processId": "${command:pickProcess}"
+    },
+    {
+      // Depura el migrador (semilla, clave). Cambia "args" según el comando.
+      "name": "Migrador (.NET)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: migraciones",
+      "program": "${workspaceFolder}/src/Ferreteria.Migrations/bin/Debug/net10.0/Ferreteria.Migrations.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Ferreteria.Migrations",
+      "console": "integratedTerminal"
+    },
     {
       "name": "ng serve",
       "type": "chrome",
